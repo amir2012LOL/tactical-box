@@ -1,0 +1,150 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Press+Start+2P&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #78b7ff;
+      font-family: 'Inter', sans-serif;
+      color: #f8fafc;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+
+    /* Minecraft-style blocky panels */
+    .mc-panel {
+      background: rgba(24, 24, 27, 0.88);
+      border: 3px solid #52525b;
+      box-shadow:
+        inset 3px 3px 0px rgba(255, 255, 255, 0.14),
+        inset -3px -3px 0px rgba(0, 0, 0, 0.45),
+        0 6px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .mc-btn {
+      background: #4ade80;
+      border: 3px solid #14532d;
+      color: #052e16;
+      box-shadow:
+        inset 3px 3px 0px rgba(255, 255, 255, 0.45),
+        inset -3px -3px 0px rgba(21, 128, 61, 0.85),
+        0 5px 0 rgba(0, 0, 0, 0.4);
+      transition: transform 0.06s, filter 0.1s;
+    }
+    .mc-btn:hover { filter: brightness(1.08); }
+    .mc-btn:active { transform: translateY(3px); box-shadow: inset 3px 3px 0px rgba(255,255,255,0.35), 0 2px 0 rgba(0,0,0,0.4); }
+
+    .mc-btn-red {
+      background: #f87171;
+      border-color: #7f1d1d;
+      color: #450a0a;
+      box-shadow:
+        inset 3px 3px 0px rgba(255, 255, 255, 0.4),
+        inset -3px -3px 0px rgba(185, 28, 28, 0.85),
+        0 5px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    /* Crisp Voxel Crosshair */
+    #crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .ch-line {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.8);
+      transition: transform 0.05s ease-out;
+    }
+    .ch-top    { width: 3px; height: 9px; top: 8px; left: 22.5px; }
+    .ch-bottom { width: 3px; height: 9px; bottom: 8px; left: 22.5px; }
+    .ch-left   { width: 9px; height: 3px; left: 8px; top: 22.5px; }
+    .ch-right  { width: 9px; height: 3px; right: 8px; top: 22.5px; }
+    .ch-dot    { width: 4px; height: 4px; background: #22d3ee; top: 22px; left: 22px; position: absolute; box-shadow: 0 0 0 1px rgba(0,0,0,0.85); }
+
+    /* Hitmarker */
+    #hitmarker {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.75);
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 22;
+      transition: opacity 0.07s ease-out, transform 0.07s ease-out;
+    }
+    #hitmarker.active { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
+    #hitmarker.headshot svg path { stroke: #facc15; }
+    #hitmarker.kill svg path { stroke: #ef4444; }
+
+    /* Screen Overlays */
+    #damage-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      background: radial-gradient(circle, transparent 42%, rgba(220, 38, 38, 0.7) 100%);
+      opacity: 0;
+      transition: opacity 0.14s ease-out;
+    }
+    #pickup-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 14;
+      background: radial-gradient(circle, transparent 50%, rgba(250, 204, 21, 0.35) 100%);
+      opacity: 0;
+      transition: opacity 0.18s ease-out;
+    }
+    #dash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 13;
+      background: radial-gradient(circle, transparent 55%, rgba(34, 211, 238, 0.32) 100%);
+      opacity: 0;
+      transition: opacity 0.12s ease-out;
+    }
+
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+      15% { opacity: 1; transform: translateY(0) scale(1); }
+      85% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-10px) scale(0.96); }
+    }
+    .toast-anim { animation: toastPop 1.3s ease-out forwards; }
+
+    .mc-bg-pattern {
+      background-color: #1f2937;
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,0.03) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255,255,255,0.03) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.03) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.03) 75%);
+      background-size: 32px 32px;
+      background-position: 0 0, 0 16px, 16px -16px, -16px 0;
+    }
